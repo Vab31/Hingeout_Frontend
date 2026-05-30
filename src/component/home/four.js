@@ -8,7 +8,7 @@ export default function CTASection() {
       <div className="container mx-auto px-6 relative z-10">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-6xl font-bold text-white mb-6">
-            Ready to get <span className="text-blue-500">HingedOut?</span>
+            Ready to get <span className="text-blue-500">HingeOut?</span>
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto">
             Whether you are a student looking for your dream role or a company 
@@ -52,7 +52,7 @@ export default function CTASection() {
               </p>
             </div>
             <button className="w-full py-4 border border-purple-500/30 hover:bg-purple-500/10 text-purple-400 font-bold rounded-2xl flex items-center justify-center gap-2 transition-all">
-              Become a Partner <Building2 size={18} />
+             Coming Soon <Building2 size={18} />
             </button>
           </motion.div>
 
@@ -61,7 +61,7 @@ export default function CTASection() {
         {/* Footer Credits */}
         <div className="mt-24 pt-8 border-t border-white/5 text-center">
           <p className="text-gray-600 text-sm">
-            © 2026 HingedOut AI. Built with ❤️ for the student community.
+            © 2026 HingeOut AI. Built with ❤️ for the student community.
           </p>
         </div>
       </div>

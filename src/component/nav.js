@@ -18,7 +18,7 @@ export default function Navbar() {
               whileHover={{ scale: 1.02 }}
               className="text-2xl font-black tracking-tighter text-white bg-gradient-to-r from-white via-white to-blue-500 bg-clip-text text-transparent"
             >
-              HingedOut AI
+              HingeOut AI
             </motion.span>
           </Link>
 

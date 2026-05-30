@@ -9,13 +9,13 @@ export default function Footer() {
 
   const footerLinks = {
     Product: [
-      { name: "Early Access", href: "#" },
-      { name: "AI Vetting Process", href: "#" },
+      { name: "Early Access", href: "/register" },
+      // { name: "AI Vetting Process", href: "#" },
       { name: "Corporate Partner", href: "#" },
     ],
     Company: [
       { name: "About Us", href: "#" },
-      { name: "Foundation Hub", href: "#" },
+      // { name: "Foundation Hub", href: "#" },
       { name: "Contact", href: "#" },
     ],
     Legal: [
@@ -36,7 +36,7 @@ export default function Footer() {
           <div className="md:col-span-2 space-y-4">
             <Link href="/" className="inline-block">
               <span className="text-xl font-black tracking-tighter text-white bg-gradient-to-r from-white to-blue-500 bg-clip-text text-transparent">
-                HingedOut
+                HingeOut
               </span>
             </Link>
             <p className="text-sm text-gray-400 max-w-sm leading-relaxed">
@@ -91,7 +91,7 @@ export default function Footer() {
         {/* Bottom Section */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
           <div>
-            &copy; {currentYear} HingedOut. All rights reserved.
+            &copy; {currentYear} HingeOut. All rights reserved.
           </div>
           <div className="flex items-center gap-2">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />

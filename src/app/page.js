@@ -9,7 +9,7 @@ import Navbar from "@/component/nav";
 export default function Home() {
   return (
     <div className="">
-<Navbar />
+      <Navbar />
       <HeroSection />
       <FeaturesGrid/>
       <PipelineSection/>
