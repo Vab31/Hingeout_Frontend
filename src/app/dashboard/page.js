@@ -206,7 +206,8 @@ export default function Dashboard() {
     const token = localStorage.getItem("token");
     if (!token) return router.push("/login");
 
-    fetch("http://localhost:5000/api/auth/profile", {
+    fetch("https://hingeout-backend.vercel.app/api/auth/profile", {
+    // fetch("http://localhost:5000/api/auth/profile", {
       headers: { "Authorization": `Bearer ${token}` }
     })
     .then(async (res) => {
@@ -245,7 +246,9 @@ export default function Dashboard() {
     }
     
     // Fallback for local storage assets
-    return `http://localhost:5000/${path}`;
+    // return `http://localhost:5000/${path}`;
+    // return `http://localhost:5000/${path}`;
+    return `https://hingeout-backend.vercel.app/${path}`;
   };
 
   if (!user) {

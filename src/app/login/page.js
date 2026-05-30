@@ -199,9 +199,12 @@ export default function Login() {
 
     try {
       const endpoint = email === "admin@yourfoundation.com" 
-        ? "http://localhost:5000/api/admin/login" 
-        : "http://localhost:5000/api/auth/login";
-
+        ? "https://hingeout-backend.vercel.app/api/admin/login" 
+        : "https://hingeout-backend.vercel.app/api/auth/login";
+        
+        // const endpoint = email === "admin@yourfoundation.com" 
+        //   ? "http://localhost:5000/api/admin/login" 
+        //   : "http://localhost:5000/api/auth/login";
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

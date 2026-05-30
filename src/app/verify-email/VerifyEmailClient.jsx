@@ -20,7 +20,8 @@ export default function VerifyEmailClient() {
     }
 
     // Ping your backend GET /api/auth/verify-email?token=...
-    fetch(`http://localhost:5000/api/auth/verify-email?token=${token}`)
+    // fetch(`http://localhost:5000/api/auth/verify-email?token=${token}`)
+    fetch(`https://hingeout-backend.vercel.app/api/auth/verify-email?token=${token}`)
       .then(async (res) => {
         const data = await res.json();
         if (res.ok || data.success) {
