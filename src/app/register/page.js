@@ -241,10 +241,10 @@ export default function Register() {
       'Non-Tech',
       'Design',
       'Product',
-      'Core Engineering',
+      'Core-Engineering',
       'Finance',
       'Research',
-      'Freelance/Creator'
+      'Freelance-Creator'
     ].map(t => (
       <label
         key={t}
