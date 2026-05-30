@@ -133,6 +133,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import Navbar from "@/component/nav";
+import Footer from "@/component/footer";
 
 export default function Register() {
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", password: "" });
@@ -179,7 +181,9 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+    <>
+    <Navbar />
+    <div className="min-h-screen mt-20 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all">
         {/* Header Decor */}
         <div className="bg-indigo-600 p-6">
@@ -330,5 +334,7 @@ export default function Register() {
         )}
       </div>
     </div>
+    <Footer />
+    </>
   );
 }

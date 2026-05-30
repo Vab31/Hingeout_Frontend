@@ -11,16 +11,16 @@ export default function Footer() {
     Product: [
       { name: "Early Access", href: "/register" },
       // { name: "AI Vetting Process", href: "#" },
-      { name: "Corporate Partner", href: "#" },
+      { name: "Corporate Partner", href: "/corporate" },
     ],
     Company: [
-      { name: "About Us", href: "#" },
+      { name: "About Us", href: "/about" },
       // { name: "Foundation Hub", href: "#" },
-      { name: "Contact", href: "#" },
+      { name: "Contact", href: "/contact" },
     ],
     Legal: [
-      { name: "Privacy Policy", href: "#" },
-      { name: "Terms of Service", href: "#" },
+      { name: "Privacy Policy", href: "/privacy" },
+      { name: "Terms of Service", href: "/terms" },
     ],
   };
 
