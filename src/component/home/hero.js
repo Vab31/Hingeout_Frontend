@@ -148,7 +148,7 @@ import { ArrowRight, Zap, Mail, Sparkles } from "lucide-react";
 
 export default function HeroSection() {
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-[#050505] overflow-hidden">
+    <div className="relative min-h-screen flex items-center justify-center bg-[#050505] overflow-hidden mt-4">
       {/* Futuristic Background Element */}
       <div className="absolute top-0 left-0 w-full h-full opacity-20">
         <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-600 rounded-full blur-[120px] animate-pulse" />
