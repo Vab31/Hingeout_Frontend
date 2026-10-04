@@ -342,35 +342,76 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Zap, Mail, Sparkles, UploadCloud, CheckCircle2, ArrowLeft, Link2 } from "lucide-react";
+import {
+  Zap,
+  Mail,
+  Sparkles,
+  UploadCloud,
+  CheckCircle2,
+  ArrowLeft,
+  Link2,
+  Share2,
+  Users,
+  GraduationCap,
+  Globe,
+  Send,
+} from "lucide-react";
 import Navbar from "@/component/nav";
 import Footer from "@/component/footer";
 
 export default function Register() {
-  const [formData, setFormData] = useState({ name: "", email: "", phone: "", password: "" });
+  const [accountType, setAccountType] = useState("student"); // "student" or "creator"
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    linkedInUrl: "",
+    telegramChannel: "",
+    primaryPlatform: "LinkedIn",
+    audienceSize: "1k - 10k",
+  });
   const [jobTypes, setJobTypes] = useState([]);
   const [file, setFile] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRegistered, setIsRegistered] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState("");
   const router = useRouter();
+  const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  const API_URL = rawApiUrl.replace(/\/api\/?$/, "");
 
   const handleCheck = (type) => {
-    setJobTypes(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
+    setJobTypes((prev) =>
+      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
+    );
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!file) return alert("Please upload your resume.");
+    if (accountType === "student" && !file) {
+      return alert("Please upload your resume.");
+    }
 
     setIsLoading(true);
     const data = new FormData();
-    Object.keys(formData).forEach(key => data.append(key, formData[key]));
-    data.append("resume", file);
-    data.append("jobTypes", JSON.stringify(jobTypes));
+    data.append("name", formData.name);
+    data.append("email", formData.email);
+    data.append("phone", formData.phone);
+    data.append("password", formData.password);
+    data.append("role", accountType);
+
+    if (accountType === "student") {
+      if (file) data.append("resume", file);
+      data.append("jobTypes", JSON.stringify(jobTypes));
+    } else {
+      data.append("linkedInUrl", formData.linkedInUrl);
+      data.append("telegramChannel", formData.telegramChannel);
+      data.append("primaryPlatform", formData.primaryPlatform);
+      data.append("audienceSize", formData.audienceSize);
+    }
 
     try {
-      const res = await fetch("https://hingeout-backend.vercel.app/api/auth/register", {
+      const res = await fetch(`${API_URL}/api/auth/register`, {
         method: "POST",
         body: data,
       });
@@ -382,7 +423,7 @@ export default function Register() {
         alert(result.errors ? result.errors[0].message : result.message);
       }
     } catch (error) {
-      alert("Connection error");
+      alert("Connection error. Please ensure backend server is running.");
     } finally {
       setIsLoading(false);
     }
@@ -400,82 +441,140 @@ export default function Register() {
 
         <div className="container mx-auto max-w-6xl relative z-10 grid lg:grid-cols-12 gap-12 items-center">
           
-          {/* LEFT SIDE: Value Pitch Context focusing on direct inbox matching */}
+          {/* LEFT SIDE: Value Pitch Context */}
           <div className="lg:col-span-5 space-y-8">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 text-amber-400 text-xs font-mono mb-4">
-                <Sparkles size={12} className="animate-pulse" /> 1 of 100 Free Premium Slots
+                <Sparkles size={12} className="animate-pulse" /> Free Platform Access
               </div>
-              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-400 leading-tight">
-                Your CV. Your Inbox. <br />
-                <span className="text-blue-500">Direct Application Links.</span>
-              </h1>
-              <p className="text-gray-400 mt-4 text-sm md:text-base leading-relaxed">
-                Drop the endless searching. When you upload your CV, our AI instantly cross-references live pipelines to deliver custom matching opportunities straight to you.
-              </p>
+              
+              {accountType === "student" ? (
+                <>
+                  <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-400 leading-tight">
+                    Your CV. Your Inbox. <br />
+                    <span className="text-blue-500">Direct Opportunity Links.</span>
+                  </h1>
+                  <p className="text-gray-400 mt-4 text-sm md:text-base leading-relaxed">
+                    Drop the endless searching. When you upload your CV, our engine cross-references live pipelines to deliver custom matching opportunities straight to your inbox.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h1 className="text-4xl md:text-5xl font-extrabold tracking-tighter bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-400 leading-tight">
+                    Share Jobs. <br />
+                    <span className="text-purple-400">Track Audience Clicks.</span>
+                  </h1>
+                  <p className="text-gray-400 mt-4 text-sm md:text-base leading-relaxed">
+                    Join HingOut as a Creator or Influencer. Share curated job opportunities with your LinkedIn network or community and track live candidate application clicks!
+                  </p>
+                </>
+              )}
             </div>
 
-            {/* Core Explanatory Value Points */}
+            {/* Explanatory Feature Cards */}
             <div className="space-y-4">
-              <div className="flex gap-4 p-4 border border-white/5 bg-white/[0.02] rounded-xl">
-                <div className="p-2 h-fit bg-blue-500/10 text-blue-400 rounded-lg border border-blue-500/20">
-                  <UploadCloud size={18} />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-white">Smart CV Vector Parsing</h4>
-                  <p className="text-xs text-gray-400 mt-1">Our system maps your exact skills, projects, and experiences to find roles looking for your specific profile.</p>
-                </div>
-              </div>
+              {accountType === "student" ? (
+                <>
+                  <div className="flex gap-4 p-4 border border-white/5 bg-white/[0.02] rounded-xl">
+                    <div className="p-2 h-fit bg-blue-500/10 text-blue-400 rounded-lg border border-blue-500/20">
+                      <UploadCloud size={18} />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-white">Smart CV Parsing</h4>
+                      <p className="text-xs text-gray-400 mt-1">Maps your skills & experiences to find roles matching your specific candidate profile.</p>
+                    </div>
+                  </div>
 
-              <div className="flex gap-4 p-4 border border-white/5 bg-white/[0.02] rounded-xl">
-                <div className="p-2 h-fit bg-purple-500/10 text-purple-400 rounded-lg border border-purple-500/20">
-                  <Link2 size={18} />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-white">Personalized Application Links</h4>
-                  <p className="text-xs text-gray-400 mt-1">No generic text updates. You receive direct, actionable high-match opening shortcuts custom-fit for you.</p>
-                </div>
-              </div>
+                  <div className="flex gap-4 p-4 border border-white/5 bg-white/[0.02] rounded-xl">
+                    <div className="p-2 h-fit bg-purple-500/10 text-purple-400 rounded-lg border border-purple-500/20">
+                      <Link2 size={18} />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-white">Direct Application Shortcuts</h4>
+                      <p className="text-xs text-gray-400 mt-1">Receive direct, actionable high-match opening shortcuts custom-fit for you.</p>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex gap-4 p-4 border border-white/5 bg-white/[0.02] rounded-xl">
+                    <div className="p-2 h-fit bg-purple-500/10 text-purple-400 rounded-lg border border-purple-500/20">
+                      <Share2 size={18} />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-white">1-Click Tracked Referral Links</h4>
+                      <p className="text-xs text-gray-400 mt-1">Generate custom shareable job URLs (`/jobs/[slug]?ref=c_yourcode`) for your LinkedIn posts & channels.</p>
+                    </div>
+                  </div>
 
-              <div className="flex gap-4 p-4 border border-white/5 bg-white/[0.02] rounded-xl">
-                <div className="p-2 h-fit bg-amber-500/10 text-amber-400 rounded-lg border border-amber-500/20">
-                  <Mail size={18} />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-white">Straight To Your Student Email</h4>
-                  <p className="text-xs text-gray-400 mt-1">Wake up to hand-picked career drops landing right in your regular daily inbox loop. Zero platform friction.</p>
-                </div>
-              </div>
+                  <div className="flex gap-4 p-4 border border-white/5 bg-white/[0.02] rounded-xl">
+                    <div className="p-2 h-fit bg-blue-500/10 text-blue-400 rounded-lg border border-blue-500/20">
+                      <Users size={18} />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-white">Real-Time Traffic Analytics</h4>
+                      <p className="text-xs text-gray-400 mt-1">Track total candidate clicks, unique visitors, and top performing shared jobs in your Creator Dashboard.</p>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
-          {/* RIGHT SIDE: Dynamic Registration Component Form */}
+          {/* RIGHT SIDE: Account Registration Form */}
           <div className="lg:col-span-7 w-full max-w-xl mx-auto">
             <div className="bg-[#0b0b0c] border border-white/10 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-md">
               
-              <div className="border-b border-white/10 bg-white/[0.02] p-6 text-center">
-                <h2 className="text-xl font-bold tracking-tight">Create Student Profile</h2>
-                <p className="text-xs text-gray-400 mt-1">Submit your parameters to initiate automated email drop matching</p>
+              {/* Account Type Selector Tabs */}
+              <div className="grid grid-cols-2 p-1.5 bg-black/60 border-b border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setAccountType("student")}
+                  className={`py-3 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
+                    accountType === "student"
+                      ? "bg-blue-600 text-white shadow-lg"
+                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  <GraduationCap size={16} /> Job Seeker / Student
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountType("creator")}
+                  className={`py-3 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer ${
+                    accountType === "creator"
+                      ? "bg-purple-600 text-white shadow-lg"
+                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  <Share2 size={16} /> Creator / Influencer
+                </button>
               </div>
 
               {!isRegistered ? (
                 <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-5">
                   
-                  {/* Inputs Architecture */}
+                  {/* Common Basic Information */}
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Full Name</label>
+                      <label className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                        Full Name
+                      </label>
                       <input 
                         type="text" placeholder="John Doe" required
+                        value={formData.name}
                         className="w-full bg-[#050505] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition text-white"
                         onChange={e => setFormData({...formData, name: e.target.value})} 
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Email Address</label>
+                      <label className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                        Email Address
+                      </label>
                       <input 
-                        type="email" placeholder="name@university.edu" required
+                        type="email" placeholder="name@domain.com" required
+                        value={formData.email}
                         className="w-full bg-[#050505] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition text-white"
                         onChange={e => setFormData({...formData, email: e.target.value})} 
                       />
@@ -483,17 +582,23 @@ export default function Register() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Phone Number</label>
+                        <label className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                          Phone Number
+                        </label>
                         <input 
-                          type="text" placeholder="+1 (555) 000-0000" required
+                          type="text" placeholder="+91 98765 43210" required
+                          value={formData.phone}
                           className="w-full bg-[#050505] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition text-white"
                           onChange={e => setFormData({...formData, phone: e.target.value})} 
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Secure Password</label>
+                        <label className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+                          Password
+                        </label>
                         <input 
                           type="password" placeholder="••••••••" required
+                          value={formData.password}
                           className="w-full bg-[#050505] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-blue-500 transition text-white"
                           onChange={e => setFormData({...formData, password: e.target.value})} 
                         />
@@ -501,58 +606,141 @@ export default function Register() {
                     </div>
                   </div>
 
-                  {/* Dynamic Sector Target Trackers */}
-                  <div>
-                    <span className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-2">
-                      Target Job Link Tracks:
-                    </span>
-                    <div className="grid grid-cols-2 gap-2">
-                      {[
-                        'Tech', 'Non-Tech', 'Design', 'Product',
-                        'Core-Engineering', 'Finance', 'Research', 'Freelance-Creator'
-                      ].map(t => (
-                        <label
-                          key={t}
-                          className="flex items-center p-2.5 rounded-xl bg-[#050505] border border-white/5 cursor-pointer hover:border-blue-500/40 select-none transition"
-                        >
-                          <input
-                            type="checkbox"
-                            className="w-4 h-4 rounded border-white/10 bg-[#050505] text-blue-600 focus:ring-0 focus:ring-offset-0 cursor-pointer"
-                            onChange={() => handleCheck(t.toLowerCase())}
-                          />
-                          <span className="ml-2.5 text-xs text-gray-300 font-medium">{t}</span>
+                  {/* Role-Specific Fields */}
+                  {accountType === "creator" ? (
+                    <div className="space-y-4 pt-2 border-t border-white/10">
+                      <h4 className="text-xs font-bold text-purple-400 uppercase tracking-wider">
+                        Creator Profile & Community Details
+                      </h4>
+
+                      <div>
+                        <label className="block text-xs font-mono text-gray-400 mb-1">
+                          LinkedIn Profile URL
                         </label>
-                      ))}
+                        <div className="relative">
+                          <Globe size={16} className="absolute left-3.5 top-3.5 text-gray-500" />
+                          <input
+                            type="url"
+                            placeholder="https://www.linkedin.com/in/yourname"
+                            required
+                            value={formData.linkedInUrl}
+                            className="w-full bg-[#050505] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition text-white"
+                            onChange={(e) => setFormData({ ...formData, linkedInUrl: e.target.value })}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-mono text-gray-400 mb-1">
+                          Telegram Channel / WhatsApp Community Link (Optional)
+                        </label>
+                        <div className="relative">
+                          <Send size={16} className="absolute left-3.5 top-3.5 text-gray-500" />
+                          <input
+                            type="text"
+                            placeholder="https://t.me/yourchannel or WhatsApp link"
+                            value={formData.telegramChannel}
+                            className="w-full bg-[#050505] border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition text-white"
+                            onChange={(e) => setFormData({ ...formData, telegramChannel: e.target.value })}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-mono text-gray-400 mb-1">Primary Platform</label>
+                          <select
+                            value={formData.primaryPlatform}
+                            onChange={(e) => setFormData({ ...formData, primaryPlatform: e.target.value })}
+                            className="w-full bg-[#050505] border border-white/10 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:border-purple-500 text-white"
+                          >
+                            <option value="LinkedIn">LinkedIn</option>
+                            <option value="Telegram">Telegram</option>
+                            <option value="WhatsApp">WhatsApp</option>
+                            <option value="YouTube">YouTube</option>
+                            <option value="Instagram">Instagram</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-mono text-gray-400 mb-1">Audience Size</label>
+                          <select
+                            value={formData.audienceSize}
+                            onChange={(e) => setFormData({ ...formData, audienceSize: e.target.value })}
+                            className="w-full bg-[#050505] border border-white/10 rounded-xl px-3.5 py-3 text-sm focus:outline-none focus:border-purple-500 text-white"
+                          >
+                            <option value="< 1k">&lt; 1,000 Followers</option>
+                            <option value="1k - 10k">1,000 - 10,000</option>
+                            <option value="10k - 50k">10,000 - 50,000</option>
+                            <option value="50k+">50,000+ Followers</option>
+                          </select>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <>
+                      {/* Job Seeker Sector Preferences */}
+                      <div>
+                        <span className="block text-xs font-mono font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                          Target Job Categories:
+                        </span>
+                        <div className="grid grid-cols-2 gap-2">
+                          {[
+                            'Tech', 'Non-Tech', 'Design', 'Product',
+                            'Core-Engineering', 'Finance', 'Research', 'Freelance-Creator'
+                          ].map(t => (
+                            <label
+                              key={t}
+                              className="flex items-center p-2.5 rounded-xl bg-[#050505] border border-white/5 cursor-pointer hover:border-blue-500/40 select-none transition"
+                            >
+                              <input
+                                type="checkbox"
+                                className="w-4 h-4 rounded border-white/10 bg-[#050505] text-blue-600 focus:ring-0 focus:ring-offset-0 cursor-pointer"
+                                onChange={() => handleCheck(t.toLowerCase())}
+                              />
+                              <span className="ml-2.5 text-xs text-gray-300 font-medium">{t}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
 
-                  {/* Drag/Drop Document Module */}
-                  <div className="border border-dashed border-white/10 hover:border-blue-500/40 rounded-xl p-5 text-center transition bg-[#050505] relative group">
-                    <label className="cursor-pointer block w-full">
-                      <UploadCloud className="mx-auto mb-2 text-gray-500 group-hover:text-blue-400 transition" size={24} />
-                      <span className="text-xs font-semibold text-blue-400 block mb-1">
-                        {file ? file.name : "Upload Master CV / Resume (PDF Only)"}
-                      </span>
-                      <p className="text-[10px] text-gray-500">This file will determine your personalized email recommendations</p>
-                      <input 
-                        type="file" accept=".pdf" required className="hidden"
-                        onChange={e => setFile(e.target.files ? e.target.files[0] : null)} 
-                      />
-                    </label>
-                  </div>
+                      {/* Resume Upload Box */}
+                      <div className="border border-dashed border-white/10 hover:border-blue-500/40 rounded-xl p-5 text-center transition bg-[#050505] relative group">
+                        <label className="cursor-pointer block w-full">
+                          <UploadCloud className="mx-auto mb-2 text-gray-500 group-hover:text-blue-400 transition" size={24} />
+                          <span className="text-xs font-semibold text-blue-400 block mb-1">
+                            {file ? file.name : "Upload Master CV / Resume (PDF Only)"}
+                          </span>
+                          <p className="text-[10px] text-gray-500">Determines your personalized email recommendations</p>
+                          <input 
+                            type="file" accept=".pdf" required className="hidden"
+                            onChange={e => setFile(e.target.files ? e.target.files[0] : null)} 
+                          />
+                        </label>
+                      </div>
+                    </>
+                  )}
 
-                  {/* Submission Interaction */}
+                  {/* Submission Interaction Button */}
                   <button 
                     disabled={isLoading}
-                    className={`w-full text-black font-bold py-3.5 px-4 rounded-xl shadow-lg transition transform active:scale-[0.98] text-sm cursor-pointer ${
-                      isLoading ? 'bg-gray-400 cursor-not-allowed' : 'bg-white hover:opacity-90'
+                    className={`w-full font-bold py-3.5 px-4 rounded-xl shadow-lg transition transform active:scale-[0.98] text-sm cursor-pointer ${
+                      isLoading
+                        ? 'bg-gray-500 cursor-not-allowed text-white'
+                        : accountType === 'creator'
+                        ? 'bg-purple-600 hover:bg-purple-500 text-white'
+                        : 'bg-white hover:opacity-90 text-black'
                     }`}
                   >
-                    {isLoading ? "Analyzing CV Profiles..." : "Activate My Personalized Match Radar"}
+                    {isLoading
+                      ? "Processing Account..."
+                      : accountType === "creator"
+                      ? "Create Creator Account & Get Tracking Link"
+                      : "Create Job Seeker Profile"}
                   </button>
                 </form>
               ) : (
-                /* Dispatched/Completed Notification Panel State */
+                /* Verification Notification State */
                 <motion.div 
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -563,17 +751,10 @@ export default function Register() {
                   </div>
                   
                   <div className="space-y-2">
-                    <h2 className="text-xl font-bold tracking-tight text-white">Match System Initialized</h2>
+                    <h2 className="text-xl font-bold tracking-tight text-white">Account Created!</h2>
                     <p className="text-xs text-gray-400 max-w-sm mx-auto leading-relaxed">
-                      We dispatched your profile activation link over to: <br />
+                      We dispatched your account verification link over to: <br />
                       <strong className="text-blue-400 break-all font-mono text-sm mt-1 block">{registeredEmail}</strong>
-                    </p>
-                  </div>
-
-                  <div className="p-4 bg-amber-500/5 border border-amber-500/10 rounded-xl text-left flex gap-3">
-                    <span className="text-sm select-none mt-0.5">⚠️</span>
-                    <p className="text-[11px] text-amber-200/80 font-medium leading-relaxed">
-                      Can't verify the validation handshake link? Remember to check inside fallback filters such as your <strong>Spam</strong> or <strong>Promotions</strong> folders.
                     </p>
                   </div>
 
@@ -582,14 +763,14 @@ export default function Register() {
                       onClick={() => router.push("/login")}
                       className="w-full py-3 rounded-xl font-bold text-black bg-white hover:opacity-90 transition text-sm cursor-pointer"
                     >
-                      Enter Platform Terminal
+                      Go to Login Page
                     </button>
                     
                     <button 
                       onClick={() => setIsRegistered(false)}
                       className="text-xs font-mono font-semibold text-gray-500 hover:text-white transition-colors flex items-center justify-center gap-1.5"
                     >
-                      <ArrowLeft size={12} /> Re-verify Input Metadata / Alter Email
+                      <ArrowLeft size={12} /> Back / Edit Details
                     </button>
                   </div>
                 </motion.div>

@@ -192,20 +192,15 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  const API_URL = rawApiUrl.replace(/\/api\/?$/, "");
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      const endpoint = email === "admin@yourfoundation.com" 
-        ? "https://hingeout-backend.vercel.app/api/admin/login" 
-        : "https://hingeout-backend.vercel.app/api/auth/login";
-        
-        // const endpoint = email === "admin@yourfoundation.com" 
-        //   ? "http://localhost:5000/api/admin/login" 
-        //   : "http://localhost:5000/api/auth/login";
-      const res = await fetch(endpoint, {
+      const res = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -213,18 +208,27 @@ export default function Login() {
 
       const data = await res.json();
 
-      if (data.success) {
+      if (data.success && data.accessToken) {
         localStorage.setItem("token", data.accessToken);
-        if (email === "admin@yourfoundation.com") {
+        localStorage.setItem("authToken", data.accessToken);
+        if (data.user) {
+          localStorage.setItem("user", JSON.stringify(data.user));
+        }
+
+        const role = data.user?.role;
+        if (role === "admin" || email === "admin@hingeout.com" || email === "admin@yourfoundation.com") {
           router.push("/admin/dashboard");
+        } else if (role === "creator") {
+          router.push("/creator/dashboard");
         } else {
-          router.push("/dashboard");
+          router.push("/jobs");
         }
       } else {
-        alert(data.message);
+        alert(data.message || "Invalid login credentials");
       }
     } catch (error) {
       console.error("Login error:", error);
+      alert("Unable to connect to backend server. Please check your connection.");
     } finally {
       setIsLoading(false);
     }

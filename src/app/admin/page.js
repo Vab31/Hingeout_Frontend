@@ -114,10 +114,12 @@ export default function LoginPage() {
     const data = await adminLogin({ email, password });
     
     if (data.success) {
-      // 1. Save the token as a cookie so Middleware can read it
-      document.cookie = `authToken=${data.token}; path=/; max-age=86400; secure`;
+      // Save token in localStorage and cookie
+      localStorage.setItem('authToken', data.token);
+      localStorage.setItem('token', data.token);
+      document.cookie = `authToken=${data.token}; path=/; max-age=86400; SameSite=Lax`;
       
-      // 2. Redirect to the secure admin dashboard
+      // Redirect to the secure admin dashboard
       router.push('/admin/dashboard');
     } else {
       alert(data.message);

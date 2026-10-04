@@ -13,10 +13,11 @@ export default function ForgotPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
+    const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const API_URL = rawApiUrl.replace(/\/api\/?$/, "");
 
     try {
-      const res = await fetch("https://hingeout-backend.vercel.app/api/auth/forgot-password", {
-      // const res = await fetch("http://localhost:5000/api/auth/forgot-password", {
+      const res = await fetch(`${API_URL}/api/auth/forgot-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
